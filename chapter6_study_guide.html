@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الفصل السادس - التعلم باللعب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a14;
+    --surface: #12121f;
+    --card: #1a1a2e;
+    --accent1: #ff6b35;
+    --accent2: #00d4aa;
+    --accent3: #a855f7;
+    --accent4: #f59e0b;
+    --text: #e8e8f0;
+    --muted: #8888aa;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(168,85,247,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(0,212,170,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,107,53,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    color: white;
+    padding: 6px 20px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent1) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 30px 0;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--border); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    color: white;
+    border-color: transparent;
+  }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title .emoji { font-size: 1.6rem; }
+  .section-title span {
+    background: linear-gradient(135deg, var(--accent2), var(--accent1));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* TOPIC CARD */
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .topic-card:hover { border-color: rgba(255,255,255,0.15); }
+
+  .topic-header {
+    padding: 18px 22px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .topic-header-left { display: flex; align-items: center; gap: 12px; }
+  .topic-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .topic-header h3 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .toggle-icon {
+    color: var(--muted);
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+  .topic-card.open .toggle-icon { transform: rotate(180deg); }
+
+  .topic-body {
+    padding: 0 22px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+  }
+  .topic-card.open .topic-body {
+    max-height: 3000px;
+    padding-bottom: 22px;
+  }
+
+  .topic-body p {
+    color: #c8c8e0;
+    line-height: 1.8;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+  }
+
+  .info-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .info-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    border-right: 3px solid;
+    font-size: 0.9rem;
+    color: #c8c8e0;
+    line-height: 1.6;
+  }
+  .info-list li .dot { flex-shrink: 0; margin-top: 4px; }
+
+  /* Color variants for topic nums */
+  .c1 { background: rgba(255,107,53,0.15); color: var(--accent1); border-color: var(--accent1); }
+  .c2 { background: rgba(0,212,170,0.15); color: var(--accent2); border-color: var(--accent2); }
+  .c3 { background: rgba(168,85,247,0.15); color: var(--accent3); border-color: var(--accent3); }
+  .c4 { background: rgba(245,158,11,0.15); color: var(--accent4); border-color: var(--accent4); }
+  .c5 { background: rgba(236,72,153,0.15); color: #ec4899; border-color: #ec4899; }
+  .c6 { background: rgba(59,130,246,0.15); color: #3b82f6; border-color: #3b82f6; }
+  .c7 { background: rgba(16,185,129,0.15); color: #10b981; border-color: #10b981; }
+  .c8 { background: rgba(239,68,68,0.15); color: #ef4444; border-color: #ef4444; }
+  .c9 { background: rgba(99,102,241,0.15); color: #6366f1; border-color: #6366f1; }
+  .c10 { background: rgba(20,184,166,0.15); color: #14b8a6; border-color: #14b8a6; }
+
+  /* TRICKS */
+  .trick-card {
+    background: linear-gradient(135deg, rgba(255,107,53,0.08), rgba(168,85,247,0.08));
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .trick-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent1);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trick-card p { color: #c8c8e0; font-size: 0.9rem; line-height: 1.7; }
+  .trick-highlight {
+    display: inline-block;
+    background: rgba(255,107,53,0.15);
+    color: var(--accent1);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  /* QUESTIONS */
+  .q-filter {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .q-filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .q-filter-btn.active, .q-filter-btn:hover {
+    background: var(--accent2);
+    color: #000;
+    border-color: var(--accent2);
+  }
+
+  .q-section-label {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin: 28px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .q-head {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .q-num {
+    min-width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(0,212,170,0.15);
+    color: var(--accent2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.8rem;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .q-num.tf { background: rgba(245,158,11,0.15); color: var(--accent4); }
+  .q-num.mc { background: rgba(168,85,247,0.15); color: var(--accent3); }
+  .q-num.es { background: rgba(255,107,53,0.15); color: var(--accent1); }
+
+  .q-text { font-size: 0.92rem; line-height: 1.6; flex: 1; }
+  .q-level {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .level-easy { background: rgba(16,185,129,0.2); color: #10b981; }
+  .level-mid { background: rgba(245,158,11,0.2); color: var(--accent4); }
+  .level-hard { background: rgba(239,68,68,0.2); color: #ef4444; }
+  .level-vhard { background: rgba(168,85,247,0.2); color: var(--accent3); }
+
+  .q-ans {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+  }
+  .q-item.open .q-ans { max-height: 600px; }
+  .q-ans-inner {
+    padding: 14px 18px 16px 18px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,212,170,0.04);
+  }
+  .ans-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ans-text { font-size: 0.9rem; color: #c8c8e0; line-height: 1.7; }
+  .ans-correct {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16,185,129,0.15);
+    color: #10b981;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .ans-wrong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239,68,68,0.15);
+    color: #ef4444;
+    padding: 4px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .show-ans-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 8px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    background: none;
+    border: none;
+    border-top: 1px dashed var(--border);
+    transition: color 0.2s;
+  }
+  .show-ans-btn:hover { color: var(--accent2); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .nav-tabs { gap: 6px; }
+    .tab-btn { padding: 7px 11px; font-size: 0.78rem; }
+    .section-title { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">📚 الفصل السادس</div>
+    <h1>التعلم باللعب</h1>
+    <p>شرح شامل · تريكات · أسئلة متنوعة</p>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('explain')">📖 الشرح المفصل</button>
+    <button class="tab-btn" onclick="showTab('tricks')">🎯 تريكات وحفظ</button>
+    <button class="tab-btn" onclick="showTab('tf')">✅ صح وغلط</button>
+    <button class="tab-btn" onclick="showTab('mc')">🔘 اختياري</button>
+    <button class="tab-btn" onclick="showTab('essay')">📝 مقالي</button>
+  </div>
+
+  <!-- ======================== EXPLAIN ======================== -->
+  <div id="explain" class="section active">
+    <div class="section-title"><span class="emoji">📖</span> <span>الشرح المفصل</span></div>
+
+    <!-- 1 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c1">١</div>
+          <h3>التمييز بين المحاكاة التربوية والألعاب التربوية</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <p><strong style="color:var(--accent2)">المحاكاة التربوية (Educational Simulation):</strong> تعتمد على النماذج (Models) — وهي تمثيل بسيط ودقيق لشيء موجود في عالم الواقع مثل نموذج السيارة أو الطائرة للمظهر الخارجي. النموذج الساكن أجزاؤه ثابتة لا تتحرك، أما إذا أخذنا النموذج وجعلنا أجزاءه تتحرك وتتفاعل (كنموذج النظام الشمسي بالمحرك الكهربائي أو نموذج السيارة المتحرك) فهذه محاكاة.</p>
+        <p><strong style="color:var(--accent1)">الألعاب التربوية (Educational Games):</strong> عندما نستعمل النماذج المتحركة بالعرائس أو التمثيل (محاكاة) لأغراض تربوية — كالعلاقة بين الأب والابن أو بين العامل ورب العمل — فإنها تُعرض على شكل "ألعاب تربوية".</p>
+        <p><strong style="color:var(--accent3)">الفرق الجوهري:</strong> المحاكاة أشمل وأوسع، بينما الألعاب التربوية هي تطبيق للمحاكاة في إطار لعبة منظّمة بقواعد وأهداف تعليمية محددة.</p>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c2">٢</div>
+          <h3>شروط اللعبة التربوية</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <ul class="info-list">
+          <li style="border-color:var(--accent2)"><span class="dot">١.</span> أن تكون اللعبة ذات أهداف تربوية محددة ومعلومة مسبقًا</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٢.</span> أن تكون اللعبة مثيرة وممتعة تُشعل حماس المتعلم</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٣.</span> أن تكون قواعد اللعبة سهلة وواضحة وغير معقدة</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٤.</span> أن تكون مناسبة لخبرات التلاميذ وميولهم وقدراتهم</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٥.</span> أن يكون دور التلميذ واضحًا ومحددًا في اللعبة</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٦.</span> أن تكون اللعبة من بيئة التلميذ وواقعه المعاش</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٧.</span> أن يشعر التلميذ بالحرية والاستقلالية في اللعب</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c3">٣</div>
+          <h3>فوائد الألعاب التربوية</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <ul class="info-list">
+          <li style="border-color:var(--accent3)"><span class="dot">١.</span> تزود المتعلم بخبرات أقرب إلى الواقع العملي من أي وسيلة أخرى</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٢.</span> تكشف للمتعلم بعض الجوانب المهمة من المواقف الحياتية التي يجب أن يكرّس لها جهدًا في المستقبل</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٣.</span> توفّر السلامة والأمن للمتعلم إذ يتدرب على استعمال المواد والأدوات دون خطورة</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٤.</span> اقتصادية؛ لأن التدريب على الأجهزة الحقيقية مكلف جدًا مقارنةً بالأدوات الممثِّلة</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٥.</span> تزيد من دافعية المتعلم لأنهم يقومون بأدوار حقيقية لمعالجة مشكلات حقيقية مع توافر عناصر المنافسة والحظ والإثارة</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c4">٤</div>
+          <h3>أنواع الألعاب التربوية</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <ul class="info-list">
+          <li style="border-color:var(--accent4)"><span class="dot">١.</span> <strong>الدُّمى:</strong> مثل أدوات الصيد والسيارات والقطارات والعرائس وأشكال الحيوانات والآلات وأدوات الزينة</li>
+          <li style="border-color:var(--accent4)"><span class="dot">٢.</span> <strong>الألعاب الحركية:</strong> مثل ألعاب الرمي والقذف والتركيب والسباق والقفز والمصارعة والتوازن والتأرجح والجري وألعاب الكرة</li>
+          <li style="border-color:var(--accent4)"><span class="dot">٣.</span> <strong>ألعاب الذكاء:</strong> مثل الفوازير وحل المشكلات والكلمات المتقاطعة</li>
+          <li style="border-color:var(--accent4)"><span class="dot">٤.</span> <strong>الألعاب التمثيلية:</strong> مثل التمثيل المسرحي ولعب الأدوار</li>
+          <li style="border-color:var(--accent4)"><span class="dot">٥.</span> <strong>ألعاب الغناء:</strong> مثل الغناء التمثيلي وتقليد الأغاني والأناشيد والرقص الشعبي</li>
+          <li style="border-color:var(--accent4)"><span class="dot">٦.</span> <strong>ألعاب:</strong> مثل الدومينو والثعابين والسلالم وألعاب التخمين</li>
+          <li style="border-color:var(--accent4)"><span class="dot">٧.</span> <strong>القصص والألعاب الثقافية:</strong> مثل المسابقات الشعرية وبطاقات التعبير</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c5">٥</div>
+          <h3>أسلوب التعلم باللعب</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <p>هو أسلوب في التعلم يعتمد على <strong style="color:#ec4899">استغلال أنشطة اللعب</strong> في اكتساب المعرفة وتقريب مبادئ العلم للتلاميذ وتوسيع آفاقهم المعرفية.</p>
+        <p>انتشر استعمال الألعاب التربوية في المجال التربوي منذ أن بدأت المدارس تزاول نشاطها. وفي الستينيات من القرن العشرين شاع استعمالها في المدارس ومؤسسات التعليم العالي وفي مجالات أكاديمية مختلفة. وقد أُجريت بحوث كثيرة حول ماهية هذه الألعاب وأثرها في تحقيق الطلبة للتعلم، وأظهرت البحوث أنها تعد وسائل تعليمية فعالة وقوية التأثير في تغيير سلوك المتعلم واتجاهه.</p>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c6">٦</div>
+          <h3>أهمية اللعب في التعلم</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <ul class="info-list">
+          <li style="border-color:#3b82f6"><span class="dot">١.</span> اللعب أداة تربوية تساعد في إحداث تفاعل الفرد مع عناصر البيئة لغرض التعلم وإنماء الشخصية والسلوك</li>
+          <li style="border-color:#3b82f6"><span class="dot">٢.</span> يمثّل اللعب وسيلة تعليمية تقرّب المفاهيم وتساعد في إدراك معاني الأشياء</li>
+          <li style="border-color:#3b82f6"><span class="dot">٣.</span> يُعتبر اللعب أداة فعّالة في تفريد التعلم وتنظيمه لمواجهة الفروق الفردية وتعليم الأطفال وفقًا لإمكاناتهم وقدراتهم</li>
+          <li style="border-color:#3b82f6"><span class="dot">٤.</span> يُعتبر اللعب طريقة علاجية يلجأ إليها المربون لمساعدتهم في حل بعض المشكلات والاضطرابات التي يعاني منها بعض الأطفال</li>
+          <li style="border-color:#3b82f6"><span class="dot">٥.</span> يُشكّل اللعب أداة تعبير وتواصل بين الأطفال</li>
+          <li style="border-color:#3b82f6"><span class="dot">٦.</span> تعمل الألعاب على تنشيط القدرات العقلية وتحبّس الموهبة الإبداعية لدى الأطفال</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c7">٧</div>
+          <h3>فوائد استخدام أسلوب التعلم باللعب</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <ul class="info-list">
+          <li style="border-color:#10b981"><span class="dot">١.</span> يؤكد الطفل ذاته من خلال التفوق على الآخرين فرديًا وفي نطاق الجماعة</li>
+          <li style="border-color:#10b981"><span class="dot">٢.</span> يتعلم التعاون واحترام حقوق الآخرين</li>
+          <li style="border-color:#10b981"><span class="dot">٣.</span> يتعلم احترام القوانين والقواعد ويلتزم بها</li>
+          <li style="border-color:#10b981"><span class="dot">٤.</span> يعزز انتماءه للجماعة</li>
+          <li style="border-color:#10b981"><span class="dot">٥.</span> يساعد في نمو الذاكرة والتفكير والإدراك والتخيّل</li>
+          <li style="border-color:#10b981"><span class="dot">٦.</span> يكتسب الثقة بالنفس والاعتماد عليها، ويُسهّل اكتشاف قدراته واختبارها</li>
+          <li style="border-color:#10b981"><span class="dot">٧.</span> يتمكن الطلبة من التعامل مع جميع أنواع التعلم: معرفي، حركي، انفعالي</li>
+          <li style="border-color:#10b981"><span class="dot">٨.</span> يُمكّن المربين والآباء من الحكم على قدرة المتعلمين على تطبيق الحقائق والمفاهيم</li>
+          <li style="border-color:#10b981"><span class="dot">٩.</span> يختلف دور المعلم والمتعلم: المعلم لم يعد الحكَم الوحيد على فعالية سلوك المتعلم</li>
+          <li style="border-color:#10b981"><span class="dot">١٠.</span> تصلح الألعاب التربوية لأغراض البحث العلمي</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c8">٨</div>
+          <h3>دور المعلم في أسلوب التعلم باللعب</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <ul class="info-list">
+          <li style="border-color:#ef4444"><span class="dot">١.</span> إجراء دراسة للألعاب والدمى المتوفرة في بيئة التلميذ</li>
+          <li style="border-color:#ef4444"><span class="dot">٢.</span> التخطيط السليم لاستغلال هذه الألعاب والأنشطة لخدمة أهداف تربوية تتناسب وقدرات التلاميذ واحتياجاتهم</li>
+          <li style="border-color:#ef4444"><span class="dot">٣.</span> توضيح قواعد اللعبة للتلاميذ</li>
+          <li style="border-color:#ef4444"><span class="dot">٤.</span> ترتيب المجموعات وتحديد الأدوار لكل تلميذ</li>
+          <li style="border-color:#ef4444"><span class="dot">٥.</span> تقديم المساعدة والتدخل في الوقت المناسب</li>
+          <li style="border-color:#ef4444"><span class="dot">٦.</span> تقويم مدى فاعلية اللعب في تحقيق الأهداف التي رسمها</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 9 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c9">٩</div>
+          <h3>الكفايات التعليمية اللازمة للمعلم (أ–هـ)</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <p style="color:var(--accent3);font-weight:700;margin-bottom:10px">أ. كفايات اختيار اللعبة:</p>
+        <p>يختار المعلم اللعبة على أساس أنها جزء من البرنامج التعليمي. يجب أن تكون أهداف اللعبة منبثقة من أهداف المساق، وأن يكون محتوى اللعبة معبرًا عن جزئيات المساق. يفرق المعلم بين "ألعاب التدريس" (Teaching Games) التي تُستعمل عندما يراد مساعدة المتعلمين على تعلم المعلومات والمهارات والقيم، و"ألعاب التثبيت" (Maintenance Games) للتذكير.</p>
+
+        <p style="color:var(--accent3);font-weight:700;margin:14px 0 10px">ب. كفايات تصميم اللعبة:</p>
+        <p>أن يكون بمقدور المعلم تحديد الأهداف الخاصة للاعبين والتي يسعون لتحقيقها. كما يُطلب منه أن يبني أو يُكوّن ألعابًا تتفق مع أهداف التلاميذ من ذوي التحصيل الأدنى والأعلى. يحدد هوية اللاعبين وعددهم ومستوياتهم — مع مراعاة أن هناك تباينًا واضحًا بين البنين والبنات في التعامل مع الألعاب.</p>
+
+        <p style="color:var(--accent3);font-weight:700;margin:14px 0 10px">ج. كفايات تطوير اللعبة:</p>
+        <p>أن يستطيع المعلم إعادة صياغة سيناريو اللعبة بأسلوب واضح ومحدد. يحدد مهام اللاعبين: نقاط الفوز المطلوبة، ماذا يحدث بعد الوصول للنقاط، عدد الجولات، هل هناك وقت يستطيع فيه اللاعب استخدام عدة استراتيجيات، هل دور اللاعب متواصل أم فردية؟</p>
+
+        <p style="color:var(--accent3);font-weight:700;margin:14px 0 10px">د. كفايات تنفيذ اللعبة:</p>
+        <ul class="info-list">
+          <li style="border-color:var(--accent3)"><span class="dot">١.</span> تنظيم البيئة الصفية بصورة تكفل تنفيذ اللعبة المصمَّمة</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٢.</span> مراجعة أدوات اللعبة أثناء التنفيذ ومدى ملاءمتها</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٣.</span> توجيه تحركات اللاعبين وفق التعليمات والإرشادات المحددة مسبقًا</li>
+          <li style="border-color:var(--accent3)"><span class="dot">٤.</span> ملاحظة تحركات اللاعبين بدقة دون الاكتفاء فقط بتوجيههم</li>
+        </ul>
+
+        <p style="color:var(--accent3);font-weight:700;margin:14px 0 10px">هـ. كفايات تقويم اللعبة:</p>
+        <p>بعد تنفيذ اللعبة يناقش المعلم اللاعبين حول استراتيجيتها وعناصرها. يتيح لهم الفرصة لاختيار أي الاستراتيجيات كسبت وأيها خسرت ولماذا، وأيها دفاعية وأيها هجومية. يناقش تحركات الكسب والفوز لتأخذ مكانتها الملائمة لأنها تمنع اللاعبين من التمسك باستراتيجيات ضعيفة. كما يتمكن المعلم من إعادة تصميم اللعبة مرة ثانية إذا لم تتحقق الأهداف.</p>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="topic-card" onclick="toggleCard(this)">
+      <div class="topic-header">
+        <div class="topic-header-left">
+          <div class="topic-num c10">١٠</div>
+          <h3>التعلم باللعب لذوي الاحتياجات الخاصة</h3>
+        </div>
+        <div class="toggle-icon">▾</div>
+      </div>
+      <div class="topic-body">
+        <p>يُعرّف التعلم باللعب بأنه نشاط (موجه أو غير موجه) يمارسه الأطفال بشكل فردي أو جماعي لتحقيق المتعة والتسلية، ويستغله الكبار عادةً في تنمية سلوكيات الأطفال وشخصياتهم بأبعادها المختلفة: المعرفية، المهارية (الجسمية)، الوجدانية.</p>
+        <p>اللعب هو حياة الطفل ذي الاحتياجات الخاصة ولغته وأداته القريبة منه، وهو أفضل أدوات التعلم عنده بكل ما يعنيه التعلم له ولشخصيته.</p>
+
+        <p style="color:var(--accent2);font-weight:700;margin:12px 0 8px">اتجاهان في النظر إلى ألعاب ذوي الفئات الخاصة:</p>
+        <ul class="info-list">
+          <li style="border-color:var(--accent2)"><span class="dot">١.</span> <strong>الاتجاه الأول:</strong> ذوو الاحتياجات الخاصة يمكنهم ممارسة ألعاب العاديين</li>
+          <li style="border-color:var(--accent2)"><span class="dot">٢.</span> <strong>الاتجاه الثاني:</strong> لديهم احتياجات للعب مختلفة تمامًا عن العاديين</li>
+        </ul>
+        <p>الاتجاه الثالث (التوفيقي): ذوو الاحتياجات الخاصة يستطيعون ممارسة بعض ألعاب العاديين، وفي نفس الوقت لديهم أحيانًا احتياجات لعب خاصة بهم.</p>
+
+        <p style="color:var(--accent1);font-weight:700;margin:12px 0 8px">ألعاب تربية حاسة البصر:</p>
+        <ul class="info-list">
+          <li style="border-color:var(--accent1)"><span class="dot">-</span> ألعاب الكرة وتشمل: دحرجتها، مسكها، لعبة حارس المرمى، قذف الكرة في صندوق كرتوني، لعبة الجولف، لعبة العصبي وكرات التنس</li>
+          <li style="border-color:var(--accent1)"><span class="dot">-</span> اللعب بالألوان: رسم نماذج وتلوينها</li>
+          <li style="border-color:var(--accent1)"><span class="dot">-</span> قص الصور من المجلات وإلصاقها على بطاقات</li>
+          <li style="border-color:var(--accent1)"><span class="dot">-</span> اللعب بالضوء: تحريك حزمة ضوء بواسطة البطارية الكهربائية على الحائط ومتابعتها، استخدام المرآة لعكس الضوء، لعبة القفز على ظل فرد آخر</li>
+        </ul>
+
+        <p style="color:var(--accent4);font-weight:700;margin:12px 0 8px">ألعاب تربية حاسة السمع:</p>
+        <p>كل الأطفال بحاجة للتعلم كيفية الإصغاء من أجل أن يتذكروا الأصوات ويتعلموا الكلام. السمع مهم عند ذوي الاحتياجات الخاصة كتعويض عن حاسة مفقودة. يمكن التحدث مع الطفل لكي يصغي ويقلّد، وعمل جولات سماعية، والتسجيل في قائمة، والمقارنة بين الأصوات. كما يمكن تشجيع الطفل على سماع الراديو والمسجل والتلفزيون.</p>
+
+        <p style="color:#10b981;font-weight:700;margin:12px 0 8px">ألعاب تربية حاسة اللمس:</p>
+        <p>ذات أهمية خاصة للمكفوفين وذوي الاحتياجات الخاصة؛ فعن طريق اللمس يطور الكفيف أداءه عن حاسة البصر. الطفل المقعد يستطيع أن يقضي وقتًا ممتعًا إذا طور ضبط يديه وزاد من حساسية أصابعه. أمثلة:</p>
+        <ul class="info-list">
+          <li style="border-color:#10b981"><span class="dot">-</span> الدهان بالأصابع</li>
+          <li style="border-color:#10b981"><span class="dot">-</span> عجينة الملح</li>
+          <li style="border-color:#10b981"><span class="dot">-</span> اللعب بالرمل الرطب وعمل نماذج أو طبع أشكال عليه</li>
+          <li style="border-color:#10b981"><span class="dot">-</span> اللعب بالطين</li>
+          <li style="border-color:#10b981"><span class="dot">-</span> اللعب بالماء لتوضيح مفهوم الحرارة والبرودة</li>
+          <li style="border-color:#10b981"><span class="dot">-</span> اللعب بعجينة الملح التي تستخدم كبديل للصلصال</li>
+        </ul>
+
+        <p style="color:#6366f1;font-weight:700;margin:12px 0 8px">ألعاب تربية حاسة التذوق:</p>
+        <p>ذوو الاحتياجات الخاصة يحتاجون إلى تدريب حاسة التذوق لديهم، لأن بعضهم يستخدمون لسانهم بدرجة شديدة — كأفضل وسيلة أو الوحيدة — في اكتشاف بيئتهم والتمتع بها.</p>
+
+        <p style="color:var(--accent1);font-weight:700;margin:12px 0 8px">مبدآن يحققهما التعلم باللعب لذوي الاحتياجات:</p>
+        <ul class="info-list">
+          <li style="border-color:var(--accent1)"><span class="dot">١.</span> <strong>التشويق والإثارة:</strong> تحفّز التلميذ وتشوقه للاستمرار في التعلم لتحقيق المزيد من الأهداف</li>
+          <li style="border-color:var(--accent1)"><span class="dot">٢.</span> <strong>مراعاة الفروق الفردية:</strong> تخاطب جميع حواس المتعلم ذوي الاحتياجات وفق قدراته ومهاراته</li>
+        </ul>
+
+        <p style="color:var(--accent2);font-weight:700;margin:12px 0 8px">أهم وسائل تربية حاسة البصر:</p>
+        <p>الجولات والرحلات. ووضع زاوية وأشياء مختارة للنظر إليها (معرض للأشياء الممتعة مثل نماذج من صنع الأطفال: أصداف، أزهار، صور، أوراق شجر، أشياء حمراء، أشياء زرقاء...) وكذلك بعض النباتات النامية مثل القمح والفاصوليا لمراقبة نموها.</p>
+      </div>
+    </div>
+
+  </div><!-- /explain -->
+
+  <!-- ======================== TRICKS ======================== -->
+  <div id="tricks" class="section">
+    <div class="section-title"><span class="emoji">🎯</span> <span>تريكات وجُمل حفظ</span></div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: شروط اللعبة = "أهمست دور بيئة حرية"</div>
+      <p>
+        <span class="trick-highlight">أه</span>داف تربوية ←
+        <span class="trick-highlight">م</span>ثيرة وممتعة ←
+        <span class="trick-highlight">س</span>هلة القواعد ←
+        <span class="trick-highlight">ت</span>ناسب خبرات التلاميذ ←
+        <span class="trick-highlight">د</span>ور التلميذ واضح ←
+        <span class="trick-highlight">و</span>ر ← من
+        <span class="trick-highlight">بيئة</span> التلميذ ←
+        <span class="trick-highlight">حرية</span> واستقلالية
+      </p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: دور المعلم = "دراسة تخطيط توضيح ترتيب تقديم تقويم"</div>
+      <p>الحرف الأول من كل دور: <span class="trick-highlight">د.ت.ت.ت.ت.ت</span> — خمسة أدوار تبدأ بـ"ت" وواحدة بـ"د". تذكّر: المعلم يبدأ بالدراسة ثم يتتبع الأمور بالتخطيط والتوضيح والترتيب والتقديم والتقويم.</p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: أنواع الألعاب = "دحركة ذكاء تمثيل غناء العاب قصص"</div>
+      <p>
+        <span class="trick-highlight">دُ</span>مى ←
+        <span class="trick-highlight">ح</span>ركية ←
+        <span class="trick-highlight">ذ</span>كاء ←
+        <span class="trick-highlight">ت</span>مثيلية ←
+        <span class="trick-highlight">غ</span>ناء ←
+        <span class="trick-highlight">ع</span>لعاب (دومينو...) ←
+        <span class="trick-highlight">ق</span>صص ثقافية
+      </p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: الفرق بين المحاكاة والألعاب</div>
+      <p>تذكّر: <span class="trick-highlight">المحاكاة = نموذج + حركة</span>. لما النموذج يتحرك ويتفاعل → محاكاة. لما المحاكاة تُستعمل لأغراض تربوية بالعرائس والتمثيل → لعبة تربوية. المحاكاة أعم والألعاب أخص.</p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: كفايات المعلم = "اختيار تصميم تطوير تنفيذ تقويم"</div>
+      <p>الحروف الأولى: <span class="trick-highlight">ا.ت.ت.ت.ت</span> — اختيار + أربعة أدوار تبدأ بـ"ت". يسهل حفظها كـ"اختيار ثم أربع تاءات".</p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: فوائد الألعاب التربوية = "واقع كشف سلامة اقتصاد دافعية"</div>
+      <p>
+        <span class="trick-highlight">و</span>اقعية الخبرة ←
+        <span class="trick-highlight">ك</span>شف الجوانب الحياتية المهمة ←
+        <span class="trick-highlight">س</span>لامة وأمن ←
+        <span class="trick-highlight">ا</span>قتصادية ←
+        <span class="trick-highlight">د</span>افعية للتعلم
+      </p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: الاتجاهات الثلاثة لذوي الاحتياجات</div>
+      <p>
+        <span class="trick-highlight">عادي → خاص → توفيقي</span><br>
+        الأول: يلعبون مثل العاديين. الثاني: لعبهم مختلف تمامًا. الثالث (التوفيق بينهما): يمارسون بعض العادي وبعض الخاص.
+      </p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: حواس اللعب عند ذوي الاحتياجات = "بسلتذ"</div>
+      <p>
+        <span class="trick-highlight">ب</span>صر ←
+        <span class="trick-highlight">س</span>مع ←
+        <span class="trick-highlight">ل</span>مس ←
+        <span class="trick-highlight">ت</span>ذوق ←
+        <span class="trick-highlight">ذ</span>كاء/دمى (أنواع الألعاب المستخدمة)
+      </p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">🧠 تريكة: مبدآ التعلم باللعب لذوي الاحتياجات</div>
+      <p><span class="trick-highlight">تشويق + فروق</span> — التشويق والإثارة للاستمرار، ومراعاة الفروق الفردية لكل حاسة وقدرة.</p>
+    </div>
+
+    <div class="trick-card">
+      <div class="trick-title">💡 معلومة مهمة جداً: الفرق بين ألعاب التدريس والتثبيت</div>
+      <p>
+        <span class="trick-highlight">Teaching Games (ألعاب التدريس)</span> = لتعلم معلومات ومهارات وقيم جديدة<br>
+        <span class="trick-highlight">Maintenance Games (ألعاب التثبيت)</span> = للتذكير بما تعلموه سابقًا
+      </p>
+    </div>
+  </div><!-- /tricks -->
+
+  <!-- ======================== TRUE/FALSE ======================== -->
+  <div id="tf" class="section">
+    <div class="section-title"><span class="emoji">✅</span> <span>أسئلة صح وغلط (٢٥ سؤال)</span></div>
+
+    <div class="q-section-label">🟢 المستوى السهل</div>
+
+    <!-- TF 1 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١</div>
+        <div class="q-text">اللعبة التربوية يجب أن تكون ذات أهداف تربوية محددة.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — من أبرز شروط اللعبة التربوية أن تكون ذات أهداف تربوية محددة.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 2 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢</div>
+        <div class="q-text">الدومينو والثعابين والسلالم من أنواع الألعاب الحركية.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — الدومينو والثعابين والسلالم تندرج ضمن نوع "ألعاب" (النوع السادس)، وليست ألعابًا حركية.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 3 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٣</div>
+        <div class="q-text">يُعدّ اللعب أداةً فعّالة في تفريد التعلم لمواجهة الفروق الفردية.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — ذُكر ذلك صراحةً ضمن أهمية اللعب في التعلم.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 4 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٤</div>
+        <div class="q-text">من دور المعلم في التعلم باللعب أن يرتّب المجموعات ويحدد أدوار كل تلميذ.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 5 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-head-left">
+        <div class="q-num tf">٥</div>
+        <div class="q-text">الألعاب التربوية مكلفة اقتصاديًا مقارنةً بالتدريب على الأجهزة الحقيقية.</div>
+        </div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — الألعاب التربوية اقتصادية، لأن التدريب على الأجهزة الحقيقية هو الأكثر تكلفةً.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 6 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٦</div>
+        <div class="q-text">يكفي أن يوجّه المعلم تحركات اللاعبين دون أن يلاحظها.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — لا ينبغي أن يتوقف دور المعلم عند التوجيه فحسب، بل يجب أن يلاحظ التحركات بدقة أيضًا.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 7 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٧</div>
+        <div class="q-text">اللعب يساعد في نمو الذاكرة والتفكير والإدراك والتخيّل.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-section-label">🟡 المستوى المتوسط</div>
+
+    <!-- TF 8 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٨</div>
+        <div class="q-text">النموذج الذي تتحرك أجزاؤه وتتفاعل يُسمى محاكاةً لا نموذجًا ساكنًا.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — النموذج الساكن أجزاؤه ثابتة، أما إذا تحركت وتفاعلت فهو محاكاة.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 9 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٩</div>
+        <div class="q-text">ألعاب التثبيت (Maintenance Games) تُستخدم لتعليم معلومات ومهارات جديدة.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — ألعاب التثبيت تُستخدم للتذكير بما تعلّمه المتعلمون سابقًا، أما تعليم الجديد فهو دور ألعاب التدريس (Teaching Games).</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 10 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٠</div>
+        <div class="q-text">ذوو الاحتياجات الخاصة (السمعية) يُشجَّعون على سماع الراديو والمسجل والتلفزيون.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — ذُكر ذلك ضمن ألعاب تربية حاسة السمع.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 11 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١١</div>
+        <div class="q-text">يجب على المعلم الإجابة عن الأسئلة المتعلقة باستراتيجية اللعبة ومفاتيح الفوز بها.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — المعلم يساعد ويجيب عن بعض الأسئلة وطارحًا لها، لكنه لا يجيب عن الأسئلة المتعلقة باستراتيجية اللعبة ومفاتيح الفوز.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 12 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٢</div>
+        <div class="q-text">مراعاة عدد اللاعبين والمشاركين في اللعبة ليست من صميم كفايات تصميم اللعبة.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — تحديد هوية اللاعبين وعددهم ومستوياتهم يندرج ضمن كفايات تصميم اللعبة.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 13 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٣</div>
+        <div class="q-text">اللعب بالطين أحد أمثلة ألعاب تربية حاسة اللمس لدى ذوي الاحتياجات.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-section-label">🔴 المستوى الصعب</div>
+
+    <!-- TF 14 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٤</div>
+        <div class="q-text">تصلح الألعاب التربوية لأغراض البحث العلمي لأنها تعكس ما يجري في الحياة الواقعية.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — إذا أمكن تصميم لعبة تربوية تمثل الواقع، فإنه يمكن الحكم بأن هذا الواقع مقبول ويمكن تطويره أو اكتشاف العيوب والأخطاء.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 15 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٥</div>
+        <div class="q-text">الاتجاه التوفيقي بين اتجاهات اللعب لذوي الاحتياجات الخاصة يرى أنهم يحتاجون ألعابًا مختلفة تمامًا عن العاديين.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — الاتجاه التوفيقي يرى أنهم يستطيعون ممارسة بعض ألعاب العاديين، وفي نفس الوقت لديهم أحيانًا احتياجات خاصة بهم. أما الذي يرى الاختلاف التام فهو الاتجاه الثاني.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 16 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٦</div>
+        <div class="q-text">القواعد الاستراتيجية تكون عالمية وعامة الاستخدام، بينما القواعد التنافسية تتمركز حول نشاط معين.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — القواعد الاستراتيجية عالمية عامة الاستخدام، بينما القواعد التنافسية تتمركز حول نشاط معين من اللاعبين وتتعلق بحل مشكلات ذاتية أو تنمية أنماط تفكير معينة.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 17 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٧</div>
+        <div class="q-text">المناقشة الصفية للاستراتيجيات بعد إجراء اللعبة أمر اختياري وليس ضروريًا.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — المناقشة الصفية للاستراتيجيات بعد إجراء اللعبة أمر مهم وضروري.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-section-label">🟣 المستوى الصعب جداً</div>
+
+    <!-- TF 18 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٨</div>
+        <div class="q-text">تُعدّ المحاكاة التربوية أضيق نطاقًا من الألعاب التربوية وأقل شمولًا.</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — العكس هو الصحيح؛ المحاكاة أشمل وأوسع، والألعاب التربوية هي شكل من أشكال المحاكاة حين تُستخدم لأغراض تربوية.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 19 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">١٩</div>
+        <div class="q-text">يستطيع المعلم الجيد تعديل أخطاء اللعبة قبل أن تستفحل في سلوك التلاميذ.</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — المعلم الجيد هو الذي بمقدوره تعديل أخطائه أولًا بأول قبل أن تستفحل في سلوك التلاميذ ويصعب التخلص منها.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 20 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢٠</div>
+        <div class="q-text">حاسة التذوق لدى بعض ذوي الاحتياجات الخاصة هي الوسيلة الوحيدة أو الأفضل لاستكشاف البيئة.</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span> — بعضهم يستخدمون لسانهم بدرجة شديدة كأفضل وسيلة أو حتى الوحيدة في اكتشاف بيئتهم والتمتع بها.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <!-- TF 21-25 -->
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢١</div>
+        <div class="q-text">يُشجَّع الطفل المقعد على تطوير ضبط يديه وزيادة حساسية أصابعه من خلال ألعاب البصر.</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — ذلك يكون من خلال ألعاب <strong>اللمس</strong> لا البصر.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢٢</div>
+        <div class="q-text">من كفايات تصميم اللعبة أن يبني المعلم ألعابًا تناسب التلاميذ من ذوي التحصيل المنخفض فقط.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-wrong">✘ غلط</span> — يُطلب من المعلم أن يبني ألعابًا تتفق مع أهداف التلاميذ من ذوي التحصيل الأدنى <strong>والأعلى</strong> معًا.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢٣</div>
+        <div class="q-text">مناقشة تحركات الكسب والفوز تمنع اللاعبين من التمسك باستراتيجيات ضعيفة أو مهلهلة.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢٤</div>
+        <div class="q-text">من شروط اللعبة التربوية أن يشعر التلميذ بالحرية والاستقلالية في اللعب.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num tf">٢٥</div>
+        <div class="q-text">يُعدّ اللعب أفضل أدوات التعلم عند الطفل ذي الاحتياجات الخاصة بكل ما يعنيه التعلم له.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">✔ صح</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+  </div><!-- /tf -->
+
+  <!-- ======================== MCQ ======================== -->
+  <div id="mc" class="section">
+    <div class="section-title"><span class="emoji">🔘</span> <span>أسئلة اختيارية (٢٥ سؤال)</span></div>
+
+    <div class="q-section-label">🟢 سهل</div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١</div>
+        <div class="q-text">أسلوب التعلم باللعب يعتمد أساسًا على:<br>أ) المحاضرة والشرح &nbsp; ب) استغلال أنشطة اللعب &nbsp; ج) الحفظ والاستظهار &nbsp; د) الاختبارات الدورية</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) استغلال أنشطة اللعب</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢</div>
+        <div class="q-text">الفوازير وحل المشكلات والكلمات المتقاطعة تندرج تحت نوع ألعاب:<br>أ) حركية &nbsp; ب) تمثيلية &nbsp; ج) ذكاء &nbsp; د) دُمى</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) ذكاء</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٣</div>
+        <div class="q-text">عدد شروط اللعبة التربوية هو:<br>أ) ٥ &nbsp; ب) ٦ &nbsp; ج) ٧ &nbsp; د) ٨</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) ٧</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٤</div>
+        <div class="q-text">من أهمية اللعب في التعلم أنه يُعدّ أداةً فعّالة في:<br>أ) حفظ المعلومات &nbsp; ب) تفريد التعلم &nbsp; ج) الامتحانات &nbsp; د) التقييم الختامي</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) تفريد التعلم ومواجهة الفروق الفردية</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٥</div>
+        <div class="q-text">التمثيل المسرحي ولعب الأدوار ينتميان إلى نوع الألعاب:<br>أ) الحركية &nbsp; ب) التمثيلية &nbsp; ج) الغنائية &nbsp; د) الثقافية</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) التمثيلية</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٦</div>
+        <div class="q-text">عدد أدوار المعلم في أسلوب التعلم باللعب:<br>أ) ٤ &nbsp; ب) ٥ &nbsp; ج) ٦ &nbsp; د) ٧</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) ٦ أدوار</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-section-label">🟡 متوسط</div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٧</div>
+        <div class="q-text">الألعاب التربوية التي تُستخدم لمساعدة المتعلمين على تعلم معلومات ومهارات جديدة تُسمى:<br>أ) Maintenance Games &nbsp; ب) Teaching Games &nbsp; ج) Simulation Games &nbsp; د) Cooperative Games</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) Teaching Games (ألعاب التدريس)</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٨</div>
+        <div class="q-text">ما الذي يميز النموذج الساكن عن المحاكاة؟<br>أ) الحجم &nbsp; ب) حركة الأجزاء وتفاعلها &nbsp; ج) المادة المصنوع منها &nbsp; د) الهدف التعليمي</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) حركة الأجزاء وتفاعلها</span> — النموذج الساكن أجزاؤه ثابتة، أما المحاكاة فأجزاؤها تتحرك وتتفاعل.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٩</div>
+        <div class="q-text">عجينة الملح تُستخدم في ألعاب تربية حاسة:<br>أ) البصر &nbsp; ب) السمع &nbsp; ج) اللمس &nbsp; د) التذوق</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) اللمس</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٠</div>
+        <div class="q-text">يُعدّ مبدأ "مراعاة الفروق الفردية" في التعلم باللعب لذوي الاحتياجات تعني أن الألعاب تخاطب:<br>أ) حاسة واحدة فقط &nbsp; ب) جميع حواس المتعلم وفق قدراته &nbsp; ج) المعلم فقط &nbsp; د) أهل الطالب</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) جميع حواس المتعلم ذوي الاحتياجات وفق قدراته ومهاراته</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١١</div>
+        <div class="q-text">من فوائد الألعاب التربوية أنها تزود المتعلم بخبرات أقرب إلى الواقع العملي، وتوفّر له:<br>أ) الخطر والمغامرة &nbsp; ب) السلامة والأمن &nbsp; ج) الضغط والتوتر &nbsp; د) الانعزال عن الأقران</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) السلامة والأمن</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٢</div>
+        <div class="q-text">أيٌّ من التالي يندرج ضمن كفايات "تقويم اللعبة"؟<br>أ) تنظيم البيئة الصفية &nbsp; ب) تحديد أهداف اللعبة &nbsp; ج) مناقشة اللاعبين حول الاستراتيجيات &nbsp; د) رسم سيناريو اللعبة</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) مناقشة اللاعبين حول الاستراتيجيات وعناصرها</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-section-label">🔴 صعب</div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٣</div>
+        <div class="q-text">شاع استعمال الألعاب التربوية في المدارس ومؤسسات التعليم العالي في:<br>أ) الثلاثينيات &nbsp; ب) الأربعينيات &nbsp; ج) الخمسينيات &nbsp; د) الستينيات</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">د) الستينيات من القرن العشرين</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٤</div>
+        <div class="q-text">ما الذي يجب على المعلم مراعاته عند تقويم قواعد اللعبة (من حيث عدد العناصر)؟<br>أ) ٣ عناصر &nbsp; ب) ٤ عناصر &nbsp; ج) ٥ عناصر &nbsp; د) ٦ عناصر</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) ٥ عناصر</span>: وضوح القواعد، اختصارها بالألفاظ المرغوب فيها، إعادة صياغتها من اللاعبين، ارتباط القواعد بتحركات اللاعبين، الابتعاد عن الألفاظ غير المرغوبة.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٥</div>
+        <div class="q-text">أبعاد شخصية الطفل التي يُنمّيها التعلم باللعب هي:<br>أ) معرفية وانفعالية فقط &nbsp; ب) مهارية وجسمية فقط &nbsp; ج) معرفية ومهارية (جسمية) ووجدانية &nbsp; د) اجتماعية وأخلاقية فقط</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) المعرفية والمهارية (الجسمية) والوجدانية</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٦</div>
+        <div class="q-text">عند تنفيذ اللعبة، إذا لاحظ المعلم أن اللعبة أصبحت غير ممتعة لأنها استغرقت وقتًا أكثر من المتوقع فماذا يستطيع أن يكتشف؟<br>أ) أن الطلاب غير مجتهدين &nbsp; ب) فوائد أخرى للعبة غير التي حددها &nbsp; ج) أن الأهداف التعليمية خاطئة &nbsp; د) أن البيئة الصفية غير مناسبة</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) فوائد أخرى للعبة غير تلك التي حددها</span> — كتنمية التفكير الناقد، تطبيق مهارات معينة، والانضباط والأمانة والتواصل.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٧</div>
+        <div class="q-text">أيّ من التالي ليس من كفايات "تنفيذ اللعبة"؟<br>أ) تنظيم البيئة الصفية &nbsp; ب) مراجعة أدوات اللعبة &nbsp; ج) توجيه تحركات اللاعبين &nbsp; د) تحديد أهداف اللعبة</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">د) تحديد أهداف اللعبة</span> — هذا يندرج ضمن كفايات التصميم والاختيار، لا التنفيذ.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-section-label">🟣 صعب جداً</div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٨</div>
+        <div class="q-text">الفرق الجوهري بين القواعد الاستراتيجية وقواعد الألعاب التنافسية أن:<br>أ) الاستراتيجية خاصة والتنافسية عامة &nbsp; ب) الاستراتيجية عامة عالمية والتنافسية خاصة بنشاط معين &nbsp; ج) لا فرق بينهما &nbsp; د) التنافسية أصعب من الاستراتيجية</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) القواعد الاستراتيجية عالمية عامة الاستخدام، بينما التنافسية تتمركز حول نشاط معين من اللاعبين</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">١٩</div>
+        <div class="q-text">ذوو الاحتياجات الخاصة (السمعية) يحتاجون إلى اللعب لأن السمع يُعوّض:<br>أ) حاسة التذوق &nbsp; ب) حاسة مفقودة &nbsp; ج) ضعف الحركة &nbsp; د) صعوبة التعلم الأكاديمي</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) حاسة مفقودة</span> — السمع مهم عند ذوي الاحتياجات الخاصة كتعويض عن حاسة مفقودة.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢٠</div>
+        <div class="q-text">ما الذي يجعل الطفل ذا الاحتياجات الخاصة البطيء التعلم بحاجة للتشجيع على اللمس مع إعطائه تعزيزات؟<br>أ) لأنه يحب اللعب &nbsp; ب) لأنه يحتاج للتشجيع على اللمس والمنسحب يحتاج التعزيز &nbsp; ج) لضعف ذاكرته &nbsp; د) لاضطرابات النوم</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) لأن الطفل البطيء التعلم والمنسحب يحتاج للتشجيع على اللمس مع إعطائه تعزيزات</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢١</div>
+        <div class="q-text">الاتجاه التوفيقي بين اتجاهات ألعاب ذوي الاحتياجات يرى أن:<br>أ) يلعبون فقط ألعابًا خاصة &nbsp; ب) يلعبون فقط ألعاب العاديين &nbsp; ج) يمارسون بعض ألعاب العاديين وبعض الخاصة بهم &nbsp; د) لا يحتاجون إلى ألعاب</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) يمارسون بعض ألعاب العاديين وفي نفس الوقت لديهم احتياجات خاصة بهم</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢٢</div>
+        <div class="q-text">لماذا لا ينبغي للمعلم الإجابة عن الأسئلة المتعلقة باستراتيجية اللعبة؟<br>أ) لأنه لا يعرف الإجابة &nbsp; ب) لأنها ستُفسد اللعبة على اللاعبين &nbsp; ج) لأن الوقت لا يكفي &nbsp; د) لأن الطلاب غير مهتمين</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) لأن الإجابة ستفسد اللعبة</span> — المعلم يساعد ويُلاحظ ويوجّه، لكنه لا يجيب عن مفاتيح الفوز بالاستراتيجية.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢٣</div>
+        <div class="q-text">ما المقصود بأن الألعاب التربوية تصلح لأغراض البحث العلمي؟<br>أ) يمكن تسجيلها لأغراض الأرشفة &nbsp; ب) تعكس ما يجري في الحياة فيمكن تطويرها واكتشاف عيوبها &nbsp; ج) يستخدمها العلماء للترفيه &nbsp; د) تساعد في الحصول على منح دراسية</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ب) لأنها تعكس ما يجري في الحياة فيمكن تطوير الواقع من خلالها أو اكتشاف العيوب والأخطاء</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢٤</div>
+        <div class="q-text">أيُّ الأبعاد الثلاثة التالية لا يندرج ضمن أبعاد شخصية الطفل التي يُنمّيها التعلم باللعب؟<br>أ) المعرفية &nbsp; ب) الوجدانية &nbsp; ج) الاجتماعية-الاقتصادية &nbsp; د) المهارية (الجسمية)</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) الاجتماعية-الاقتصادية</span> — الأبعاد الثلاثة هي: المعرفية، المهارية (الجسمية)، الوجدانية.</div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num mc">٢٥</div>
+        <div class="q-text">أحد الأدوار الرئيسية للمعلم في "كفايات اختيار اللعبة" هو التفريق بين نوعين من الألعاب. ما هما؟<br>أ) الحركية والعقلية &nbsp; ب) الفردية والجماعية &nbsp; ج) ألعاب التدريس وألعاب التثبيت &nbsp; د) الواقعية والافتراضية</div>
+        <span class="q-level level-vhard">صعب جداً</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة</div><div class="ans-text"><span class="ans-correct">ج) ألعاب التدريس (Teaching Games) وألعاب التثبيت (Maintenance Games)</span></div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+  </div><!-- /mc -->
+
+  <!-- ======================== ESSAY ======================== -->
+  <div id="essay" class="section">
+    <div class="section-title"><span class="emoji">📝</span> <span>الأسئلة المقالية (١٠ أسئلة)</span></div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">١</div>
+        <div class="q-text">فرّق بين المحاكاة التربوية والألعاب التربوية مع ذكر أمثلة.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        المحاكاة التربوية تعتمد على النماذج وهي تمثيل بسيط ودقيق لشيء موجود في الواقع. النموذج الساكن أجزاؤه ثابتة لا تتحرك. أما إذا أُخذ النموذج وجُعلت أجزاؤه تتحرك وتتفاعل — كنموذج النظام الشمسي بالمحرك الكهربائي — فهذه محاكاة. عندما تُستعمل هذه النماذج المتحركة لأغراض تربوية بالعرائس والتمثيل (كتمثيل علاقة الأب بابنه) فإنها تُعرض على شكل ألعاب تربوية. الفرق: المحاكاة أشمل وأوسع، والألعاب التربوية شكل من أشكال المحاكاة حين تُستخدم لأغراض تربوية منظّمة بقواعد.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٢</div>
+        <div class="q-text">اذكر سبعة شروط يجب توافرها في اللعبة التربوية.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        ١- أن تكون ذات أهداف تربوية محددة. ٢- أن تكون مثيرة وممتعة. ٣- أن تكون قواعدها سهلة وواضحة وغير معقدة. ٤- أن تكون مناسبة لخبرات التلاميذ وميولهم وقدراتهم. ٥- أن يكون دور التلميذ واضحًا ومحددًا. ٦- أن تكون من بيئة التلميذ. ٧- أن يشعر التلميذ بالحرية والاستقلالية في اللعب.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٣</div>
+        <div class="q-text">اذكر ست فوائد على الأقل لاستخدام أسلوب التعلم باللعب.</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        ١- يؤكد الطفل ذاته من خلال التفوق. ٢- يتعلم التعاون واحترام الآخرين. ٣- يتعلم احترام القوانين والقواعد. ٤- يعزز انتماءه للجماعة. ٥- يساعد في نمو الذاكرة والتفكير والإدراك والتخيل. ٦- يكتسب الثقة بالنفس ويكتشف قدراته. ٧- يتعامل مع أنواع التعلم المختلفة: المعرفي والحركي والانفعالي. ٨- يُمكّن المربين من الحكم على تطبيق المتعلمين للمفاهيم. ٩- يختلف دور المعلم والمتعلم. ١٠- تصلح لأغراض البحث العلمي.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٤</div>
+        <div class="q-text">صنّف أنواع الألعاب التربوية مع ذكر مثال على كل نوع.</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        ١- الدُّمى: أدوات الصيد والسيارات والعرائس. ٢- الألعاب الحركية: الرمي والقذف والسباق والقفز. ٣- ألعاب الذكاء: الفوازير والكلمات المتقاطعة. ٤- الألعاب التمثيلية: التمثيل المسرحي ولعب الأدوار. ٥- ألعاب الغناء: الغناء التمثيلي والأناشيد والرقص الشعبي. ٦- ألعاب: الدومينو والثعابين والسلالم وألعاب التخمين. ٧- القصص والألعاب الثقافية: المسابقات الشعرية وبطاقات التعبير.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٥</div>
+        <div class="q-text">ما أدوار المعلم في أسلوب التعلم باللعب؟</div>
+        <span class="q-level level-easy">سهل</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        ١- إجراء دراسة للألعاب والدمى المتوفرة في بيئة التلميذ. ٢- التخطيط السليم لاستغلال هذه الألعاب لخدمة أهداف تربوية تتناسب وقدرات التلاميذ. ٣- توضيح قواعد اللعبة للتلاميذ. ٤- ترتيب المجموعات وتحديد الأدوار لكل تلميذ. ٥- تقديم المساعدة والتدخل في الوقت المناسب. ٦- تقويم مدى فاعلية اللعب في تحقيق الأهداف التي رسمها.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٦</div>
+        <div class="q-text">اشرح الكفايات التعليمية اللازمة للمعلم لاستخدام أسلوب التعلم باللعب.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        أ. كفايات اختيار اللعبة: اختيار اللعبة على أساس أنها جزء من البرنامج التعليمي، وأن تكون أهدافها منبثقة من أهداف المساق، مع التفريق بين ألعاب التدريس وألعاب التثبيت.<br><br>
+        ب. كفايات تصميم اللعبة: تحديد الأهداف الخاصة للاعبين، وبناء ألعاب تتفق مع أهداف ذوي التحصيل الأدنى والأعلى، وتحديد هوية اللاعبين وعددهم.<br><br>
+        ج. كفايات تطوير اللعبة: إعادة صياغة سيناريو اللعبة بوضوح، وتحديد مهام اللاعبين ونقاط الفوز والجولات.<br><br>
+        د. كفايات تنفيذ اللعبة: تنظيم البيئة الصفية، ومراجعة الأدوات أثناء التنفيذ، وتوجيه تحركات اللاعبين، وملاحظتها بدقة.<br><br>
+        هـ. كفايات تقويم اللعبة: مناقشة اللاعبين حول الاستراتيجيات، وتمكينهم من اختيار الأنجح منها، وإعادة تصميم اللعبة عند الحاجة.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٧</div>
+        <div class="q-text">ناقش أهمية اللعب في حياة الطفل ذي الاحتياجات الخاصة مع الإشارة إلى الاتجاهات المختلفة.</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        اللعب هو حياة الطفل ذي الاحتياجات الخاصة ولغته وأداته القريبة منه والمحببة إليه، وهو أفضل أدوات التعلم عنده. ثمة اتجاهات ثلاثة: الأول يرى أنهم يمكنهم ممارسة ألعاب العاديين. الثاني يرى أن احتياجاتهم مختلفة تمامًا. الثالث التوفيقي يرى أنهم يمارسون بعض ألعاب العاديين وبعض ما يخصهم في آنٍ واحد. ويحقق التعلم باللعب لهم مبدأين: التشويق والإثارة لتحفيزهم على الاستمرار، ومراعاة الفروق الفردية بمخاطبة جميع حواسهم وفق قدراتهم.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٨</div>
+        <div class="q-text">اذكر أمثلة على ألعاب تربية حواس ذوي الاحتياجات الخاصة (البصر، السمع، اللمس).</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        <strong>ألعاب البصر:</strong> ألعاب الكرة (دحرجة، قذف، لعبة الجولف)، اللعب بالألوان ورسم النماذج، قص الصور من المجلات، اللعب بالضوء ومتابعته، لعبة القفز على الظل.<br><br>
+        <strong>ألعاب السمع:</strong> التحدث مع الطفل لكي يصغي ويقلّد، عمل جولات سماعية وتسجيل الأصوات في قائمة، ملاحظة الفروق بين الأصوات، الاستماع للراديو والمسجل والتلفزيون.<br><br>
+        <strong>ألعاب اللمس:</strong> الدهان بالأصابع، عجينة الملح، اللعب بالرمل الرطب وعمل نماذج، اللعب بالطين، اللعب بالماء لتوضيح الحرارة والبرودة، اللعب بعجينة الملح كبديل للصلصال.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">٩</div>
+        <div class="q-text">ما الفرق بين ألعاب التدريس وألعاب التثبيت؟ ومتى يستخدم كلٌّ منهما؟</div>
+        <span class="q-level level-mid">متوسط</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        <strong>ألعاب التدريس (Teaching Games):</strong> يُستعان بها عندما يراد مساعدة المتعلمين على تعلم معلومات ومهارات وقيم واتجاهات جديدة. تُستخدم في مرحلة تعلم المحتوى الجديد.<br><br>
+        <strong>ألعاب التثبيت (Maintenance Games):</strong> يُستعان بها عندما يراد تذكير المتعلمين بالمعلومات والمهارات والقيم والاتجاهات والتدرب عليها والتمكن منها. تُستخدم بعد التعلم لتثبيت المعلومات وتعزيزها في الذاكرة.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+    <div class="q-item">
+      <div class="q-head" onclick="toggleQ(this.parentElement)">
+        <div class="q-num es">١٠</div>
+        <div class="q-text">ما المقصود بكفايات تقويم اللعبة وما أهميتها في العملية التعليمية؟</div>
+        <span class="q-level level-hard">صعب</span>
+      </div>
+      <div class="q-ans"><div class="q-ans-inner"><div class="ans-label">✦ الإجابة النموذجية</div><div class="ans-text">
+        بعد تنفيذ اللعبة يناقش المعلم اللاعبين حول استراتيجيتها وعناصرها، إذ تُعدّ المناقشة الصفية للاستراتيجيات أمرًا مهمًا وضروريًا. يتيح المعلم للاعبين فرصة اختيار أي الاستراتيجيات كسبت وأيها خسرت ولماذا، وأيها دفاعية وأيها هجومية. تُسهم مناقشة تحركات الكسب والفوز في منع اللاعبين من التمسك باستراتيجيات ضعيفة، وتساعدهم على الوصول إلى مبادئ أو قوانين عامة تفيدهم في حل مشكلات في ألعاب أخرى. كما يكون بمقدور المعلم إعادة تصميم اللعبة مرة ثانية إذا ثبت أنها لم تحقق الأهداف المنشودة.
+      </div></div></div>
+      <button class="show-ans-btn" onclick="toggleQ(this.previousElementSibling.previousElementSibling)">عرض الإجابة ▾</button>
+    </div>
+
+  </div><!-- /essay -->
+
+  <div class="footer">الفصل السادس · التعلم باللعب · ملف شامل ومتكامل ✨</div>
+
+</div><!-- /container -->
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function toggleCard(card) {
+  card.classList.toggle('open');
+}
+
+function toggleQ(item) {
+  item.classList.toggle('open');
+}
+</script>
+</body>
+</html>
